@@ -20,9 +20,17 @@ class _TransactionFormState extends State<TransactionForm> {
   final valueController = TextEditingController();
   DateTime selectedDate = DateTime.now();
 
+  // Com vírgula, os pontos são separadores de milhar: 1.234,56 -> 1234.56
+  double? _parseValue(String text) {
+    final normalized = text.contains(',')
+        ? text.replaceAll('.', '').replaceAll(',', '.')
+        : text;
+    return double.tryParse(normalized);
+  }
+
   submitForm() {
     final title = titleController.text;
-    final value = double.tryParse(valueController.text) ?? 0.0;
+    final value = _parseValue(valueController.text) ?? 0.0;
 
     if (title.isEmpty || value <= 0) {
       return;
@@ -70,27 +78,11 @@ class _TransactionFormState extends State<TransactionForm> {
                 onSubmit: (value) => submitForm(),
                 label: 'Título',
               ),
-              // TextField(
-              //   controller: titleController,
-              //   onSubmitted: (value) => submitForm(),
-              //   decoration: const InputDecoration(
-              //     labelText: 'Título',
-              //   ),
-              // ),
               AdaptativeTextField(
                 controller: valueController,
                 onSubmit: (value) => submitForm(),
                 label: 'Valor (R\$)',
               ),
-              // TextField(
-              //   controller: valueController,
-              //   keyboardType:
-              //       const TextInputType.numberWithOptions(decimal: true),
-              //   onSubmitted: (value) => submitForm(),
-              //   decoration: const InputDecoration(
-              //     labelText: 'Valor (R\$)',
-              //   ),
-              // ),
               SizedBox(
                 height: 70,
                 child: Row(

@@ -11,7 +11,7 @@ class TransactionHiveAdapter extends TypeAdapter<Transaction> {
       id: reader.readString(),
       title: reader.readString(),
       value: reader.readDouble(),
-      date: DateTime.fromMicrosecondsSinceEpoch(reader.readInt32()),
+      date: DateTime.fromMillisecondsSinceEpoch(reader.readInt()),
     );
   }
 
@@ -20,6 +20,6 @@ class TransactionHiveAdapter extends TypeAdapter<Transaction> {
     writer.writeString(obj.id);
     writer.writeString(obj.title);
     writer.writeDouble(obj.value);
-    writer.writeInt32(obj.date.microsecondsSinceEpoch);
+    writer.writeInt(obj.date.millisecondsSinceEpoch);
   }
 }

@@ -1,8 +1,8 @@
-import 'dart:math';
 import 'package:despesas_app/app/components/chart.dart';
 import 'package:despesas_app/app/components/transaction_form.dart';
 import 'package:despesas_app/app/components/transaction_list.dart';
 import 'package:despesas_app/app/models/transaction.dart';
+import 'package:despesas_app/config/hive_config.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
@@ -13,8 +13,10 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final List<Transaction> _transactions = [];
+  final _box = HiveConfig.transactions;
   bool _showchart = false;
+
+  List<Transaction> get _transactions => _box.values.toList();
 
   List<Transaction> get _recentTransactions {
     return _transactions.where((transaction) {
@@ -28,7 +30,8 @@ class _HomePageState extends State<HomePage> {
 
   addTransaction(String title, double value, DateTime date) {
     final newTransaction = Transaction(
-      id: Random().nextDouble().toString(),
+      // O Hive ordena pelas chaves: o timestamp mantém a ordem de lançamento.
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
       value: value,
       date: date,
@@ -36,7 +39,7 @@ class _HomePageState extends State<HomePage> {
 
     setState(
       () {
-        _transactions.add(newTransaction);
+        _box.put(newTransaction.id, newTransaction);
       },
     );
 
@@ -45,9 +48,7 @@ class _HomePageState extends State<HomePage> {
 
   _removeTransaction(String id) {
     setState(() {
-      _transactions.removeWhere((tr) {
-        return tr.id == id;
-      });
+      _box.delete(id);
     });
   }
 
